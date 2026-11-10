@@ -2,12 +2,11 @@
 import { Controller, useForm } from "react-hook-form";
 import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Field, FieldDescription, FieldError, FieldLabel } from "../ui/field";
+import { Field, FieldError, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
-import { RegisterSchema } from "@/services/schemas/register.schema";
 import Link from "next/link";
-import { LoginSchema } from "@/services/schemas/login.schema";
+import { LoginSchema } from "@/src/services/schemas/login.schema";
 
 const LoginForm = () => {
   const form = useForm<z.infer<typeof LoginSchema>>({

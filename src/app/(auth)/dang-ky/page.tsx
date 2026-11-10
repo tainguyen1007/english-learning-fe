@@ -1,10 +1,10 @@
-import LoginForm from "@/components/Auth/login-form";
+import RegisterForm from "@/src/components/Auth/register-form";
 import Image from "next/image";
 
-const LoginPage = () => {
+const RegisterPage = () => {
   return (
     <div className="flex h-screen flex-col items-center justify-center space-y-4 md:grid md:grid-cols-2 md:space-y-0">
-      <LoginForm />
+      <RegisterForm />
       <div className="relative hidden h-full w-full md:block">
         <Image
           src={"/images/bg-login.png"}
@@ -18,4 +18,4 @@ const LoginPage = () => {
   );
 };
 
-export default LoginPage;
+export default RegisterPage;

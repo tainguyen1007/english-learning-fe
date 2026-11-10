@@ -5,9 +5,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Field, FieldError, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
-import { RegisterSchema } from "@/services/schemas/register.schema";
 import { Progress } from "../ui/progress";
 import Link from "next/link";
+import { RegisterSchema } from "@/src/services/schemas/register.schema";
 
 const RegisterForm = () => {
   const form = useForm<z.infer<typeof RegisterSchema>>({
