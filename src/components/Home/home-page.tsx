@@ -195,14 +195,14 @@ const HomePage = () => {
           })}
         </div>
       </section>
-      <section className="max-w-7xl mx-auto w-full">
-        <Card className="flex-row flex items-center justify-between p-10 bg-[#23085A]">
+      <section className="max-w-7xl mx-auto w-full mb-10">
+        <Card className="flex-row flex items-center justify-between p-10 bg-[#5900C1]">
           <div className="text-white">
             <p className="text-xl font-bold">Trở thành hội viên ngay hôm nay</p>
             <p className="text-[#D4C3E8]">Để học tiếng Anh tốt hơn</p>
           </div>
           <Button
-            className="bg-[#5900C1] font-bold text-xl p-6 cursor-pointer hover:bg-[#5900C1]"
+            className=" bg-[#873BFF] font-bold text-xl p-6 cursor-pointer hover:bg-[#27004C]"
             onClick={() => router.push("/dang-ky")}
           >
             Đăng ký ngay

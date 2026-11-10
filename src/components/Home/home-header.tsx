@@ -4,11 +4,11 @@ import Link from "next/link";
 
 const HomeHeader = () => {
   return (
-    <div className="border-b bg-[#27004C]">
+    <div className="border-b bg-[#5900C1]">
       <div className="max-w-400 mx-auto flex items-center justify-between p-5 text-white">
         <Link href="/">
           <h1 className="font-bold text-3xl text-white cursor-pointer">
-            english nest
+            English Nest.
           </h1>
         </Link>
         <div className="flex gap-10 font-bold text-lg">
@@ -26,7 +26,7 @@ const HomeHeader = () => {
             </Button>
           </Link>
           <Link href="/dang-ky">
-            <Button className="bg-[#5900C1] font-bold text-lg p-5 cursor-pointer hover:bg-[#5900C1]/90">
+            <Button className="bg-[#873BFF] font-bold text-lg p-5 cursor-pointer hover:bg-[#27004C]">
               Đăng ký
             </Button>
           </Link>
