@@ -7,7 +7,8 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { Progress } from "../ui/progress";
 import Link from "next/link";
-import { RegisterSchema } from "@/src/services/schemas/register.schema";
+import { RegisterSchema } from "@/services/schemas/register.schema";
+import { Card } from "../ui/card";
 
 const RegisterForm = () => {
   const form = useForm<z.infer<typeof RegisterSchema>>({
@@ -25,15 +26,17 @@ const RegisterForm = () => {
   };
 
   return (
-    <div className="mx-auto flex w-[90dvw] flex-col items-center justify-center space-y-4 md:w-87.5 lg:w-100">
-      <p className="text-3xl font-bold">Đăng ký</p>
+    <Card className="flex-col items-center justify-center space-y-4 w-100 p-5">
+      <p className="text-3xl font-bold text-[#27004C]">Đăng ký</p>
       <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-5">
         <Controller
           name="username"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field>
-              <FieldLabel htmlFor={field.name}>Họ tên</FieldLabel>
+              <FieldLabel htmlFor={field.name} className="text-[#27004C]">
+                Họ tên
+              </FieldLabel>
               <Input
                 {...field}
                 id={field.name}
@@ -49,7 +52,9 @@ const RegisterForm = () => {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field>
-              <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+              <FieldLabel htmlFor={field.name} className="text-[#27004C]">
+                Email
+              </FieldLabel>
               <Input
                 {...field}
                 id={field.name}
@@ -66,7 +71,9 @@ const RegisterForm = () => {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field>
-              <FieldLabel htmlFor={field.name}>Mật khẩu</FieldLabel>
+              <FieldLabel htmlFor={field.name} className="text-[#27004C]">
+                Mật khẩu
+              </FieldLabel>
               <Input
                 {...field}
                 id={field.name}
@@ -79,7 +86,10 @@ const RegisterForm = () => {
           )}
         />
 
-        <Button type="submit" className="w-full">
+        <Button
+          type="submit"
+          className="w-full bg-[#5900C1] hover:bg-[#27004C] cursor-pointer py-5"
+        >
           Đăng ký
         </Button>
 
@@ -87,13 +97,13 @@ const RegisterForm = () => {
           Đã có tài khoản?{" "}
           <Link
             href="/dang-nhap"
-            className="font-semibold text-primary underline"
+            className="font-semibold text-[#27004C] underline"
           >
             Đăng nhập
           </Link>
         </p>
       </form>
-    </div>
+    </Card>
   );
 };
 

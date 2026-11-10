@@ -170,11 +170,11 @@ const HomePage = () => {
           <CarouselNext />
         </Carousel>
       </section>
-      <section>
+      <section className="flex flex-col items-center">
         <h3 className="text-3xl text-[#23085A] font-bold">
           Các lợi ích khi tham gia
         </h3>
-        <div className="grid grid-cols-3 gap-5">
+        <div className="grid grid-cols-3 gap-5 mt-10">
           {featMockData.map((item, index) => {
             return (
               <div key={index}>

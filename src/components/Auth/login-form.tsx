@@ -6,7 +6,8 @@ import { Field, FieldError, FieldLabel } from "../ui/field";
 import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import Link from "next/link";
-import { LoginSchema } from "@/src/services/schemas/login.schema";
+import { LoginSchema } from "@/services/schemas/login.schema";
+import { Card } from "../ui/card";
 
 const LoginForm = () => {
   const form = useForm<z.infer<typeof LoginSchema>>({
@@ -23,15 +24,17 @@ const LoginForm = () => {
   };
 
   return (
-    <div className="mx-auto flex w-[90dvw] flex-col items-center justify-center space-y-4 md:w-87.5 lg:w-100">
-      <p className="text-3xl font-bold">Đăng nhập</p>
+    <Card className="flex flex-col items-center justify-center space-y-4 p-5 w-100">
+      <p className="text-3xl font-bold text-[#27004C]">Đăng nhập</p>
       <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-5">
         <Controller
           name="email"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field>
-              <FieldLabel htmlFor={field.name}>Email</FieldLabel>
+              <FieldLabel htmlFor={field.name} className="text-[#27004C]">
+                Email
+              </FieldLabel>
               <Input
                 {...field}
                 id={field.name}
@@ -48,7 +51,10 @@ const LoginForm = () => {
           control={form.control}
           render={({ field, fieldState }) => (
             <Field>
-              <FieldLabel htmlFor={field.name} className="flex justify-between">
+              <FieldLabel
+                htmlFor={field.name}
+                className="flex justify-between text-[#27004C]"
+              >
                 <p>Mật khẩu</p>{" "}
                 <p className="hover:underline cursor-pointer">Quên mật khẩu?</p>
               </FieldLabel>
@@ -63,7 +69,10 @@ const LoginForm = () => {
           )}
         />
 
-        <Button type="submit" className="w-full">
+        <Button
+          type="submit"
+          className="w-full bg-[#5900C1] hover:bg-[#27004C] cursor-pointer py-5"
+        >
           Đăng nhập
         </Button>
 
@@ -71,13 +80,13 @@ const LoginForm = () => {
           Chưa có tài khoản?{" "}
           <Link
             href="/dang-ky"
-            className="font-semibold text-primary underline"
+            className="font-semibold underline text-[#27004C]"
           >
             Đăng ký
           </Link>
         </p>
       </form>
-    </div>
+    </Card>
   );
 };
 
