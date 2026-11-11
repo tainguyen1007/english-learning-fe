@@ -20,6 +20,7 @@ export function AppSidebar() {
   const isCurrentUrl = (url: string) => {
     return pathName.startsWith(url);
   };
+  const isAdminRoute = pathName.startsWith("/admin");
   return (
     <Sidebar>
       <SidebarHeader>
@@ -29,9 +30,13 @@ export function AppSidebar() {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Góc học tập</SidebarGroupLabel>
+          <SidebarGroupLabel>
+            {isAdminRoute ? "Quản lý" : "Góc học tập"}
+          </SidebarGroupLabel>
           <SidebarGroupContent>
-            {SIDE_BAR_ITEM.map((item, index) => {
+            {SIDE_BAR_ITEM.filter((item) =>
+              isAdminRoute ? item.isAdmin : !item.isAdmin,
+            ).map((item, index) => {
               return (
                 <Link href={item.url} key={index} className="mb-4">
                   <SidebarMenuButton
