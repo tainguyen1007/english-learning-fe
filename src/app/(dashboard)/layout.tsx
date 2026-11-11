@@ -10,7 +10,7 @@ import LearningSidebar from "@/components/Learning/learning-sidebar";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "cn";
 
-function StudentLayoutContent({ children }: { children: React.ReactNode }) {
+function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   const isLearningURL =
@@ -43,7 +43,7 @@ function StudentLayoutContent({ children }: { children: React.ReactNode }) {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={null}>
-      <StudentLayoutContent>{children}</StudentLayoutContent>
+      <DashboardLayoutContent>{children}</DashboardLayoutContent>
     </Suspense>
   );
 }
