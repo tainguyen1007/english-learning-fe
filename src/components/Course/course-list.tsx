@@ -1,13 +1,6 @@
 "use client";
 import { Search } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../ui/card";
+import { Card } from "../ui/card";
 import { Input } from "../ui/input";
 import {
   Select,
@@ -17,9 +10,9 @@ import {
   SelectValue,
 } from "../ui/select";
 import { Button } from "../ui/button";
-import Image from "next/image";
 import HomeHeader from "../Home/home-header";
 import HomeFooter from "../Home/home-footer";
+import CourseCard from "./course-card";
 
 const ListCourse = () => {
   const items = [
@@ -105,31 +98,7 @@ const ListCourse = () => {
         </Card>
         <div className="grid grid-cols-3 gap-5">
           {coursesMockData.map((course, index) => {
-            return (
-              <Card key={index} className="py-0 cursor-pointer ">
-                <CardHeader className="px-0">
-                  <div className="relative w-full h-50">
-                    <Image
-                      src="/images/home-banner.png"
-                      alt="Homepage"
-                      className="object-cover"
-                      fill
-                    />
-                  </div>
-                </CardHeader>
-                <CardContent className="space-y-2">
-                  <CardTitle>{course.title}</CardTitle>
-                  <CardDescription className="h-10 line-clamp-2">
-                    {course.desc}
-                  </CardDescription>
-                </CardContent>
-                <CardFooter>
-                  <p>
-                    {course.section} chương - {course.lesson} bài học
-                  </p>
-                </CardFooter>
-              </Card>
-            );
+            return <CourseCard course={course} />;
           })}
         </div>
       </div>
