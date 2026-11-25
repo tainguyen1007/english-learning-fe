@@ -12,15 +12,23 @@ import {
 import { Button } from "./ui/button";
 import { SIDE_BAR_ITEM } from "@/constant/sidebar.constant";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { cn } from "cn";
+import { deleteCookie } from "cookies-next";
+import { KEY_COOKIES } from "@/constant/cookies.constant";
 
 export function AppSidebar() {
   const pathName = usePathname();
+  const router = useRouter();
   const isCurrentUrl = (url: string) => {
     return pathName.startsWith(url);
   };
   const isAdminRoute = pathName.startsWith("/admin");
+  const handleLogOut = () => {
+    deleteCookie(KEY_COOKIES.ACCESS_TOKEN);
+    router.push("/");
+  };
+
   return (
     <Sidebar>
       <SidebarHeader>
@@ -56,7 +64,13 @@ export function AppSidebar() {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <Button variant="destructive">Đăng xuất</Button>
+        <Button
+          variant="destructive"
+          className={"cursor-pointer"}
+          onClick={handleLogOut}
+        >
+          Đăng xuất
+        </Button>
       </SidebarFooter>
     </Sidebar>
   );

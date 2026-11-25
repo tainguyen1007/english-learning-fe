@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import { cn } from "cn";
+import { Toaster } from "sonner";
+import QueryProvider from "@/provider/query-provider";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
@@ -33,7 +35,20 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         inter.variable,
       )}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <QueryProvider>{children}</QueryProvider>
+        <Toaster
+          toastOptions={{
+            classNames: {
+              error: "!bg-red-500 !text-white !border-none",
+              success: "!bg-green-600 !text-white !border-none",
+              warning: "!bg-yellow-600 !text-white !border-none",
+              info: "!bg-blue-500 !text-white !border-none",
+            },
+          }}
+          position="top-center"
+        />
+      </body>
     </html>
   );
 }

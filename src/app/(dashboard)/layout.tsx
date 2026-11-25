@@ -9,6 +9,9 @@ import { usePathname } from "next/navigation";
 import LearningSidebar from "@/components/Learning/learning-sidebar";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "cn";
+import { useMe } from "@/hooks/use-me";
+import { Skeleton } from "@/components/ui/skeleton";
+import { UserRole } from "@/types/user";
 
 function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -49,6 +52,8 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 }
 
 const PageHeadBar = ({ backButton = false }: { backButton?: boolean }) => {
+  const { data: user, isPending } = useMe();
+
   return (
     <div
       className={cn(
@@ -61,15 +66,30 @@ const PageHeadBar = ({ backButton = false }: { backButton?: boolean }) => {
           <ArrowLeft className="cursor-pointer" />
         </Link>
       )}
-      <Link href="/hoc-vien/thong-tin-ca-nhan">
-        <div className="flex cursor-pointer items-center gap-3">
-          <Avatar className="size-10">
-            <AvatarImage src="https://github.com/shadcn.png" />
-            <AvatarFallback>CN</AvatarFallback>
-          </Avatar>
-          <p>Tài Nguyễn</p>
+      {isPending ? (
+        <div className="flex w-fit items-center gap-4">
+          <Skeleton className="size-10  rounded-full" />
+          <div className="grid gap-2">
+            <Skeleton className="h-4 w-37.5" />
+            <Skeleton className="h-4 w-25" />
+          </div>
         </div>
-      </Link>
+      ) : (
+        <Link href="/hoc-vien/thong-tin-ca-nhan">
+          <div className="flex cursor-pointer items-center gap-3">
+            <Avatar className="size-10">
+              {user?.avatar && <AvatarImage src={user?.avatar.url} />}
+              <AvatarFallback>CN</AvatarFallback>
+            </Avatar>
+            <div>
+              <p>{user?.fullName}</p>
+              <p>
+                {user?.role === UserRole.ADMIN ? "Quản trị viên" : "Học viên"}
+              </p>
+            </div>
+          </div>
+        </Link>
+      )}
     </div>
   );
 };

@@ -9,20 +9,40 @@ import { Progress } from "../ui/progress";
 import Link from "next/link";
 import { RegisterSchema } from "@/services/schemas/register.schema";
 import { Card } from "../ui/card";
+import { Spinner } from "../ui/spinner";
+import { useState } from "react";
+import { registerAsync } from "@/services/auth.api";
+import { toast } from "sonner";
+import axios from "axios";
 
 const RegisterForm = () => {
+  const [loading, setLoading] = useState(false);
   const form = useForm<z.infer<typeof RegisterSchema>>({
     resolver: zodResolver(RegisterSchema),
     defaultValues: {
-      username: "",
+      fullName: "",
       email: "",
       password: "",
     },
     mode: "onChange",
   });
 
-  const onSubmit = (values: z.infer<typeof RegisterSchema>) => {
-    console.log(values);
+  const onSubmit = async (values: z.infer<typeof RegisterSchema>) => {
+    setLoading(true);
+    try {
+      await registerAsync(values);
+      toast.success("Đăng ký thành công");
+    } catch (error: unknown) {
+      if (axios.isAxiosError<{ error?: string }>(error)) {
+        toast.error(
+          error.response?.data?.error ?? "Không thể đăng ký. Vui lòng thử lại.",
+        );
+      } else {
+        toast.error("Không thể đăng ký. Vui lòng thử lại.");
+      }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -30,7 +50,7 @@ const RegisterForm = () => {
       <p className="text-3xl font-bold text-[#27004C]">Đăng ký</p>
       <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-5">
         <Controller
-          name="username"
+          name="fullName"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field>
@@ -89,7 +109,9 @@ const RegisterForm = () => {
         <Button
           type="submit"
           className="w-full bg-[#5900C1] hover:bg-[#27004C] cursor-pointer py-5"
+          disabled={loading}
         >
+          {loading && <Spinner />}
           Đăng ký
         </Button>
 
@@ -109,7 +131,7 @@ const RegisterForm = () => {
 
 export default RegisterForm;
 
-const PasswordStrength = ({ password }: { password: string }) => {
+export const PasswordStrength = ({ password }: { password: string }) => {
   const checkPasswordStrength = (password: string) => {
     let strength = 0;
     if (password.length >= 6) strength += 1;

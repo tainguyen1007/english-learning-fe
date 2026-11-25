@@ -8,8 +8,17 @@ import { Button } from "../ui/button";
 import Link from "next/link";
 import { LoginSchema } from "@/services/schemas/login.schema";
 import { Card } from "../ui/card";
+import { loginAsync, LoginData } from "@/services/auth.api";
+import { useState } from "react";
+import axios from "axios";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+import { setCookie } from "cookies-next";
+import { KEY_COOKIES } from "@/constant/cookies.constant";
 
 const LoginForm = () => {
+  const [loading, setLoading] = useState(false);
+  const router = useRouter();
   const form = useForm<z.infer<typeof LoginSchema>>({
     resolver: zodResolver(LoginSchema),
     defaultValues: {
@@ -19,8 +28,30 @@ const LoginForm = () => {
     mode: "onChange",
   });
 
-  const onSubmit = (values: z.infer<typeof LoginSchema>) => {
-    console.log(values);
+  const onSubmit = async (values: z.infer<typeof LoginSchema>) => {
+    setLoading(true);
+    try {
+      const result = await loginAsync(values);
+      toast.success("Đăng nhập thành công");
+      handleLoginSucess(result.data);
+    } catch (error: unknown) {
+      if (axios.isAxiosError<{ error?: string }>(error)) {
+        toast.error(
+          error.response?.data?.error ??
+            "Không thể đăng nhập. Vui lòng thử lại.",
+        );
+      } else {
+        toast.error("Không thể đăng nhập. Vui lòng thử lại.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleLoginSucess = (result: LoginData) => {
+    setCookie(KEY_COOKIES.ACCESS_TOKEN, result.token);
+    router.push("/hoc-vien/thong-tin-ca-nhan");
+    form.reset();
   };
 
   return (
@@ -72,6 +103,7 @@ const LoginForm = () => {
         <Button
           type="submit"
           className="w-full bg-[#5900C1] hover:bg-[#27004C] cursor-pointer py-5"
+          disabled={loading}
         >
           Đăng nhập
         </Button>

@@ -1,19 +1,17 @@
 import z from "zod";
 
 export const LoginSchema = z.object({
-  email: z.string({
-    error: (issue) =>
-      issue.input === undefined ? "Vui lòng nhập email" : "Email không hợp lệ",
-  }),
+  email: z
+    .string({
+      error: "Vui lòng nhập email",
+    })
+    .trim()
+    .min(1, "Email không được để trống")
+    .max(50, "Email không được vượt quá 50 ký tự"),
   password: z
     .string({
-      error: (issue) =>
-        issue.input === undefined
-          ? "Vui lòng nhập mật khẩu"
-          : "Mật khẩu không hợp lệ",
+      error: "Vui lòng nhập mật khẩu",
     })
-    .min(6, { message: "Mật khẩu phải dài tối thiểu 6 ký tự" })
-    .refine((val) => val.trim().length > 0, {
-      message: "Mật khẩu không được để trống",
-    }),
+    .trim()
+    .min(6, { message: "Mật khẩu phải dài tối thiểu 6 ký tự" }),
 });
