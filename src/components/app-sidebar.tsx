@@ -14,27 +14,25 @@ import { SIDE_BAR_ITEM } from "@/constant/sidebar.constant";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "cn";
-import { deleteCookie } from "cookies-next";
-import { KEY_COOKIES } from "@/constant/cookies.constant";
+
+import { useLogout } from "@/hooks/use-logout";
 
 export function AppSidebar() {
   const pathName = usePathname();
-  const router = useRouter();
   const isCurrentUrl = (url: string) => {
     return pathName.startsWith(url);
   };
   const isAdminRoute = pathName.startsWith("/admin");
-  const handleLogOut = () => {
-    deleteCookie(KEY_COOKIES.ACCESS_TOKEN);
-    router.push("/");
-  };
+  const logout = useLogout();
 
   return (
     <Sidebar>
       <SidebarHeader>
-        <p className="text-2xl font-bold text-[#5900C1] text-center">
-          english nest.
-        </p>
+        <Link href="/">
+          <p className="text-2xl font-bold text-[#5900C1] text-center">
+            English nest.
+          </p>
+        </Link>
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
@@ -67,7 +65,7 @@ export function AppSidebar() {
         <Button
           variant="destructive"
           className={"cursor-pointer"}
-          onClick={handleLogOut}
+          onClick={logout}
         >
           Đăng xuất
         </Button>

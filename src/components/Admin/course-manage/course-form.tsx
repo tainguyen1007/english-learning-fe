@@ -10,32 +10,76 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  courseLevelOptions,
+  courseStatusOptions,
+} from "@/constant/course.constant";
+import { getErrorMessage } from "@/helpers/get-error-message";
+import { useCreateCourse, useUpdateCourse } from "@/hooks/use-course";
 import { CreateCourseSchema } from "@/services/schemas/course.schema";
+import { CourseLevel, CourseStatus, ICourse } from "@/types/course";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import z from "zod";
 
-const CourseForm = () => {
+const CourseForm = ({ course }: { course?: ICourse }) => {
+  const [loading, setLoading] = useState(false);
+  const { slug } = useParams();
   const router = useRouter();
+  const createCourse = useCreateCourse();
+  const updateCourse = useUpdateCourse();
+  const isEdit = slug;
   const form = useForm<z.infer<typeof CreateCourseSchema>>({
     resolver: zodResolver(CreateCourseSchema),
     defaultValues: {
-      courseName: "",
-      slug: "",
-      cefr: "A1",
-      skill: "Viết",
-      description: "",
+      title: course?.title || "",
+      slug: course?.slug || "",
+      level: course?.level || CourseLevel.A1,
+      status: course?.status || CourseStatus.DRAFT,
+      description: course?.description || "",
       goal: "",
     },
   });
+
   const onSubmit = (values: z.infer<typeof CreateCourseSchema>) => {
-    console.log(values);
+    setLoading(true);
+    if (course && isEdit) {
+      updateCourse.mutate(
+        { id: course._id, data: values },
+        {
+          onSuccess: () => {
+            toast.success("Cập nhất khóa học thành công");
+          },
+
+          onError: (error) => {
+            toast.error(getErrorMessage(error, "Cập nhật khóa học thất bại"));
+          },
+
+          onSettled: () => setLoading(false),
+        },
+      );
+    } else
+      createCourse.mutate(values, {
+        onSuccess: (data) => {
+          toast.success("Tạo khóa học thành công");
+          router.push(`/admin/quan-ly-khoa-hoc/${data._id}`);
+        },
+
+        onError: (error) => {
+          toast.error(getErrorMessage(error, "Tạo khóa học thất bại"));
+        },
+
+        onSettled: () => setLoading(false),
+      });
   };
+
   return (
     <form onSubmit={form.handleSubmit(onSubmit)} className="w-full space-y-5">
       <Controller
-        name="courseName"
+        name="title"
         control={form.control}
         render={({ field, fieldState }) => (
           <Field>
@@ -60,7 +104,6 @@ const CourseForm = () => {
             <Input
               {...field}
               id={field.name}
-              type="password"
               placeholder="Dùng chữ thường không dấu, số và dấu gạch ngang vd: tieng-anh-nen-tang"
             />
 
@@ -71,7 +114,7 @@ const CourseForm = () => {
 
       <div className="flex gap-10">
         <Controller
-          name="cefr"
+          name="level"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field>
@@ -80,14 +123,19 @@ const CourseForm = () => {
                 name={field.name}
                 value={field.value}
                 onValueChange={field.onChange}
+                items={courseLevelOptions}
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="A1">A1</SelectItem>
-                  <SelectItem value="A2">A2</SelectItem>
-                  <SelectItem value="B1">B1</SelectItem>
+                  {courseLevelOptions.map((level) => {
+                    return (
+                      <SelectItem key={level.value} value={level.value}>
+                        {level.label}
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -95,23 +143,28 @@ const CourseForm = () => {
           )}
         />
         <Controller
-          name="skill"
+          name="status"
           control={form.control}
           render={({ field, fieldState }) => (
             <Field>
-              <FieldLabel htmlFor={field.name}>Kỹ năng</FieldLabel>
+              <FieldLabel htmlFor={field.name}>Trạng thái</FieldLabel>
               <Select
                 name={field.name}
                 value={field.value}
                 onValueChange={field.onChange}
+                items={courseStatusOptions}
               >
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="A1">Nói</SelectItem>
-                  <SelectItem value="A2">Viết</SelectItem>
-                  <SelectItem value="B1">Đọc</SelectItem>
+                  {courseStatusOptions.map((status) => {
+                    return (
+                      <SelectItem key={status.value} value={status.value}>
+                        {status.label}
+                      </SelectItem>
+                    );
+                  })}
                 </SelectContent>
               </Select>
               {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -129,7 +182,7 @@ const CourseForm = () => {
             <Textarea
               {...field}
               aria-invalid={fieldState.invalid}
-              placeholder="I'm a software engineer..."
+              placeholder="Nhập mô tả khóa học...."
               className="min-h-25"
             />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
@@ -154,8 +207,12 @@ const CourseForm = () => {
         )}
       />
       <div className="flex justify-end">
-        <Button className="bg-[#5900C1] hover:bg-[#5900C1]/80 cursor-pointer">
-          Tạo
+        <Button
+          className="bg-[#5900C1] hover:bg-[#5900C1]/80 cursor-pointer"
+          type="submit"
+          disabled={loading}
+        >
+          {isEdit ? "Lưu" : "Tạo"}
         </Button>
       </div>
     </form>

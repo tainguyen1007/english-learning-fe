@@ -9,26 +9,64 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { AddSectionSchema } from "@/services/schemas/lesson.schema";
+import { getErrorMessage } from "@/helpers/get-error-message";
+import { useCreateSection } from "@/hooks/use-course";
+import { CreateSectionSchema } from "@/services/schemas/lesson.schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { cn } from "cn";
 import { Pen, Plus } from "lucide-react";
+import { useParams } from "next/navigation";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { toast } from "sonner";
 import z from "zod";
 
 const CourseSectionDialog = ({
   action = "create",
+  curriculum = [],
+  courseId = "",
 }: {
   action: "create" | "edit";
+  curriculum?: Array<any>;
+  courseId: string;
 }) => {
-  const form = useForm<z.infer<typeof AddSectionSchema>>({
-    resolver: zodResolver(AddSectionSchema),
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const form = useForm<z.infer<typeof CreateSectionSchema>>({
+    resolver: zodResolver(CreateSectionSchema),
     defaultValues: {
-      sectionTitle: "",
+      title: "",
     },
   });
+  const createSection = useCreateSection();
+
+  const onSubmit = (values: z.infer<typeof CreateSectionSchema>) => {
+    createSection.mutate(
+      {
+        id: courseId,
+        data: {
+          title: values.title,
+          position: curriculum.length + 1,
+        },
+      },
+      {
+        onSuccess: () => {
+          toast.success("Tạo bài học thành công");
+          setOpen(false);
+          form.reset();
+        },
+
+        onError: (error) => {
+          toast.error(getErrorMessage(error, "Tạo bài học thất bại"));
+        },
+
+        onSettled: () => setLoading(false),
+      },
+    );
+  };
+
   return (
-    <Dialog>
+    <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         className={cn(
           "cursor-pointer",
@@ -48,9 +86,9 @@ const CourseSectionDialog = ({
         <DialogTitle>
           {action === "create" ? "Thêm chương" : "Chỉnh sửa chương"}
         </DialogTitle>
-        <form className="space-y-5">
+        <form className="space-y-5" onSubmit={form.handleSubmit(onSubmit)}>
           <Controller
-            name="sectionTitle"
+            name="title"
             control={form.control}
             render={({ field, fieldState }) => {
               return (
@@ -78,7 +116,10 @@ const CourseSectionDialog = ({
                 </Button>
               }
             />
-            <Button className="cursor-pointer bg-[#5900C1] hover:bg-[#5900C1]/80">
+            <Button
+              className="cursor-pointer bg-[#5900C1] hover:bg-[#5900C1]/80"
+              type="submit"
+            >
               {action === "create" ? "Tạo" : "Lưu"}
             </Button>
           </div>

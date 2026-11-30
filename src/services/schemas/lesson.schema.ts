@@ -1,25 +1,22 @@
 import z from "zod";
 
 const CreateLessonSchema = z.object({
-  lessonName: z.string({
-    error: (issue) =>
-      issue.input === undefined ? "Vui lòng nhập bài học" : "Tên không hợp lệ",
-  }),
-  lessonContent: z.string({
-    error: (issue) =>
-      issue.input === undefined
-        ? "Vui lòng nhập nội dung bài học"
-        : "Nội dung không hợp lệ",
-  }),
+  title: z
+    .string({ error: "Tên bài học không hợp lệ" })
+    .trim()
+    .min(1, "Vui lòng nhập tên bài học"),
+
+  content: z
+    .string({ error: "Nội dung bài học không hợp lệ" })
+    .trim()
+    .min(1, "Vui lòng nhập nội dung bài học"),
 });
 
-const AddSectionSchema = z.object({
-  sectionTitle: z.string({
-    error: (issue) =>
-      issue.input === undefined
-        ? "Vui lòng nhập tên chương"
-        : "Tên không hợp lệ",
-  }),
+const CreateSectionSchema = z.object({
+  title: z
+    .string({ error: "Tên chương không hợp lệ" })
+    .trim()
+    .min(1, "Vui lòng nhập tên chương"),
 });
 
-export { CreateLessonSchema, AddSectionSchema };
+export { CreateLessonSchema, CreateSectionSchema };

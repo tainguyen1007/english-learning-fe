@@ -1,3 +1,5 @@
+"use client";
+
 import TablePagination from "@/components/pagination";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,20 +20,69 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import {
+  COURSE_STATUS_CONFIG,
+  courseLevelOptions,
+  courseStatusOptions,
+} from "@/constant/course.constant";
+import { useCourses } from "@/hooks/use-course";
+import { useDebounce } from "@/hooks/use-debounce";
+import { CourseLevel, CourseStatus, ICourseParams } from "@/types/course";
+import { cn } from "cn";
+import dayjs from "dayjs";
 import { Pen, Plus, Search } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
 
 const CourseManagement = () => {
-  const items = [
-    { label: "A1", value: "A1" },
-    { label: "A2", value: "A2" },
-    { label: "B1", value: "B1" },
-  ];
-  const itemsStatus = [
-    { label: "Xuất bản", value: "A1" },
-    { label: "Bản nháp", value: "A2" },
-    { label: "Đã ẩn", value: "B1" },
-  ];
+  const router = useRouter();
+  const [filters, setFilters] = useState<ICourseParams>({
+    page: 1,
+    limit: 10,
+    search: "",
+    level: undefined,
+    status: undefined,
+  });
+
+  const debouncedSearch = useDebounce(filters.search, 500);
+
+  const { data, isPending, isPlaceholderData, isError } = useCourses({
+    ...filters,
+    search: debouncedSearch,
+  });
+
+  const listCourse = data?.data;
+  const pagination = data?.pagination;
+
+  const handleFilterChange = <K extends keyof ICourseParams>(
+    key: K,
+    value: ICourseParams[K],
+  ) => {
+    setFilters((prev) => ({
+      ...prev,
+      [key]: value,
+      page: 1,
+    }));
+  };
+
+  const handleResetFilters = () => {
+    setFilters({
+      page: 1,
+      limit: 10,
+      search: "",
+      level: undefined,
+      status: undefined,
+    });
+  };
+
+  const handlePageChange = (page: number) => {
+    setFilters((prev) => ({
+      ...prev,
+      page,
+    }));
+  };
+
   return (
     <div className="my-10">
       <div className="flex justify-between gap-10 mb-5">
@@ -50,26 +101,40 @@ const CourseManagement = () => {
             <Input
               placeholder="Tìm tên khóa học..."
               className="pl-8  bg-white rounded-sm"
+              value={filters.search ?? ""}
+              onChange={(e) => handleFilterChange("search", e.target.value)}
             />
           </div>
-          <Select>
+          <Select
+            items={courseLevelOptions}
+            value={filters.level ?? ""}
+            onValueChange={(value) =>
+              handleFilterChange("level", (value as CourseLevel) ?? undefined)
+            }
+          >
             <SelectTrigger className="w-50  bg-white rounded-sm">
               <SelectValue placeholder="Tất cả trình độ" />
             </SelectTrigger>
             <SelectContent>
-              {items.map((item) => (
+              {courseLevelOptions.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
-          <Select>
+          <Select
+            items={courseStatusOptions}
+            value={filters.status ?? ""}
+            onValueChange={(value) =>
+              handleFilterChange("status", (value as CourseStatus) ?? undefined)
+            }
+          >
             <SelectTrigger className="w-50  bg-white ">
               <SelectValue placeholder="Tất cả trạng thái" />
             </SelectTrigger>
             <SelectContent>
-              {itemsStatus.map((item) => (
+              {courseStatusOptions.map((item) => (
                 <SelectItem key={item.value} value={item.value}>
                   {item.label}
                 </SelectItem>
@@ -79,6 +144,7 @@ const CourseManagement = () => {
           <Button
             type="button"
             className="bg-[#5900C1] px-5 hover:bg-[#5900C1]/80"
+            onClick={handleResetFilters}
           >
             Đặt lại
           </Button>
@@ -88,36 +154,84 @@ const CourseManagement = () => {
             <TableRow>
               <TableHead className="p-5">Khóa học</TableHead>
               <TableHead>Trình độ</TableHead>
-              <TableHead>Nội dung</TableHead>
               <TableHead>Trạng thái</TableHead>
               <TableHead>Cập nhật</TableHead>
               <TableHead>Thao tác</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            <TableRow>
-              <TableCell className="p-5">
-                <p>Tiếng Anh</p>
-              </TableCell>
-              <TableCell>
-                <Badge className="rounded-sm">A1</Badge>
-              </TableCell>
-              <TableCell>
-                <p>4 chương - 20 bài</p>
-              </TableCell>
-              <TableCell>
-                <Badge className="rounded-sm">Đã xuất bản</Badge>
-              </TableCell>
-              <TableCell>11/11/2026</TableCell>
-              <TableCell>
-                <Pen />
-              </TableCell>
-            </TableRow>
+            {listCourse &&
+              listCourse.length > 0 &&
+              listCourse?.map((course) => {
+                return (
+                  <TableRow key={course._id}>
+                    <TableCell className="p-5">
+                      <p>{course.title}</p>
+                    </TableCell>
+                    <TableCell>
+                      <Badge className="rounded-sm bg-[#5900C1]">
+                        {course.level}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      <Badge
+                        className={cn("rounded-sm w-25")}
+                        variant={
+                          CourseStatus.DRAFT
+                            ? "pending"
+                            : CourseStatus.PUBLISHED
+                              ? "active"
+                              : "destructive"
+                        }
+                      >
+                        {COURSE_STATUS_CONFIG[course.status].label}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>
+                      {dayjs(course.createdAt).format("DD/MM/YYYY")}
+                    </TableCell>
+                    <TableCell>
+                      <Pen
+                        className="cursor-pointer"
+                        onClick={() =>
+                          router.push(`/admin/quan-ly-khoa-hoc/${course.slug}`)
+                        }
+                      />
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            {isPending ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-10">
+                  Đang tải dữ liệu...
+                </TableCell>
+              </TableRow>
+            ) : isError ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-10">
+                  Không thể tải danh sách khóa học
+                </TableCell>
+              </TableRow>
+            ) : !listCourse?.length ? (
+              <TableRow>
+                <TableCell colSpan={5} className="text-center py-10">
+                  Không tìm thấy khóa học
+                </TableCell>
+              </TableRow>
+            ) : null}
           </TableBody>
         </Table>
-        <div className="w-full border-t p-5">
-          <TablePagination className="justify-end" />
-        </div>
+        {pagination && (
+          <div className="w-full border-t p-5">
+            <TablePagination
+              className="justify-end"
+              pagination={pagination}
+              onPageChange={handlePageChange}
+              disabled={isPlaceholderData}
+            />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -33,5 +33,5 @@ export interface IUserParams {
   limit?: number;
   search?: string;
   role?: UserRole;
-  status?: string;
+  status?: UserStatus;
 }

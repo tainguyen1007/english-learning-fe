@@ -18,53 +18,35 @@ import {
   CardTitle,
 } from "../ui/card";
 import { useRouter } from "next/navigation";
+import { useCourses } from "@/hooks/use-course";
+import { CourseLevel, CourseStatus, ICourseParams } from "@/types/course";
+import { useState } from "react";
+import { courseLevelOptions } from "@/constant/course.constant";
+import { Spinner } from "../ui/spinner";
+import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "../ui/empty";
+import Link from "next/link";
 
 const HomePage = () => {
-  const englishCEFR = [
-    {
-      value: "basic",
-      title: "Basic",
-    },
-    {
-      value: "independent",
-      title: "Independent",
-    },
-    {
-      value: "proficient",
-      title: "Proficient",
-    },
-  ];
+  const [filters, setFilters] = useState<ICourseParams>({
+    page: 1,
+    limit: 5,
+    level: CourseLevel.A1,
+    status: CourseStatus.PUBLISHED,
+  });
 
-  const coursesMockData = [
-    {
-      title: "Tiếng Anh nền tảng",
-      desc: "Xây nền tảng vững chắc với ngữ pháp và những mẫu câu quen thuộc mỗi ngày.",
-      section: 6,
-      lesson: 24,
-      thumbnail: "",
-    },
-    {
-      title: "Tiếng Anh trong cuộc sống",
-      desc: "Làm quen với cách diễn đạt tự nhiên trong những tình huống thường gặp.",
-      section: 8,
-      lesson: 32,
-      thumbnail: "",
-    },
-    {
-      title: "Đọc hiểu thật tự tin",
-      desc: "Phát triển kỹ năng đọc, hiểu ý chính và khám phá những góc nhìn mới.",
-      section: 5,
-      lesson: 20,
-      thumbnail: "",
-    },
-    {
-      title: "Tiếng Anh nền tảng",
-      desc: "Xây nền tảng vững chắc với ngữ pháp và những mẫu câu quen thuộc mỗi ngày.",
-      section: 6,
-      lesson: 24,
-      thumbnail: "",
-    },
-  ];
+  const handleFilterChange = <K extends keyof ICourseParams>(
+    key: K,
+    value: ICourseParams[K],
+  ) => {
+    setFilters((prev) => ({
+      ...prev,
+      [key]: value,
+      page: 1,
+    }));
+  };
+
+  const { data, isPending } = useCourses(filters);
+  const listCourse = data?.data;
 
   const featMockData = [
     {
@@ -99,9 +81,11 @@ const HomePage = () => {
             Không cần vội vàng, chỉ cần bắt đầu. Khám phá các khóa học phù hợp
             với trình độ và xây dựng sự tự tin qua từng bài học nhỏ.
           </p>
-          <Button className="w-fit bg-[#5900C1] p-5 cursor-pointer hover:bg-[#5900C1]/90">
-            Khám phá khóa học
-          </Button>
+          <Link href="/khoa-hoc">
+            <Button className="w-fit bg-[#5900C1] p-5 cursor-pointer hover:bg-[#5900C1]/90">
+              Khám phá khóa học
+            </Button>
+          </Link>
         </div>
         <Image
           src="/images/home-banner.png"
@@ -116,58 +100,95 @@ const HomePage = () => {
         <p className="text-[#27004C]">
           Lựa chọn các khóa học phù hợp với nhu cầu của bạn
         </p>
-        <Tabs defaultValue={englishCEFR[0].value}>
+        <Tabs
+          value={filters.level ?? CourseLevel.A1}
+          onValueChange={(value) =>
+            handleFilterChange("level", (value as CourseLevel) ?? undefined)
+          }
+        >
           <TabsList variant="line">
-            {englishCEFR.map((item, index) => {
+            {courseLevelOptions.map((item, index) => {
               return (
                 <TabsTrigger
                   className="w-50 cursor-pointer p-5 data-active:text-[#5900C1] data-active:after:bg-[#5900C1] hover:text-[#5900C1]"
                   key={index}
                   value={item.value}
                 >
-                  {item.title}
+                  {item.label}
                 </TabsTrigger>
               );
             })}
           </TabsList>
         </Tabs>
-        <Carousel
-          opts={{
-            align: "start",
-          }}
-          className="w-full py-10"
-        >
-          <CarouselContent className="py-2.5">
-            {coursesMockData.map((course, index) => (
-              <CarouselItem key={index} className="basis-1/2 lg:basis-1/3">
-                <Card className="py-0 cursor-pointer ">
-                  <CardHeader className="px-0">
-                    <div className="relative w-full h-50">
-                      <Image
-                        src="/images/home-banner.png"
-                        alt="Homepage"
-                        className="object-cover"
-                        fill
-                      />
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-2">
-                    <CardTitle>{course.title}</CardTitle>
-                    <CardDescription className="h-10 line-clamp-2">
-                      {course.desc}
-                    </CardDescription>
-                  </CardContent>
-                  <CardFooter>
-                    <p>
-                      {course.section} chương - {course.lesson} bài học
-                    </p>
-                  </CardFooter>
-                </Card>
-              </CarouselItem>
-            ))}
-          </CarouselContent>
-          <CarouselPrevious />
-          <CarouselNext />
+        <Carousel opts={{ align: "start" }} className="w-full py-10">
+          {isPending ? (
+            <div
+              className="flex min-h-90 w-full items-center justify-center"
+              role="status"
+            >
+              <Spinner className="size-8" />
+            </div>
+          ) : !listCourse?.length ? (
+            <Empty className="min-h-90">
+              <EmptyHeader>
+                <EmptyMedia>
+                  <Image
+                    src={"/images/ic_empty.png"}
+                    width={80}
+                    height={80}
+                    className="size-20 object-cover"
+                    alt="nodata"
+                  />
+                </EmptyMedia>
+                <EmptyTitle>Không có khóa học nào</EmptyTitle>
+              </EmptyHeader>
+            </Empty>
+          ) : (
+            <>
+              <CarouselContent className="py-2.5">
+                {listCourse.map((course) => (
+                  <CarouselItem
+                    key={course._id}
+                    className="basis-1/2 lg:basis-1/3"
+                  >
+                    <Card className="cursor-pointer py-0">
+                      <CardHeader className="px-0">
+                        <div className="relative h-50 w-full">
+                          <Image
+                            src={
+                              course.thumbnail && course.thumbnail.url
+                                ? course.thumbnail.url
+                                : "/images/no_images.jpg"
+                            }
+                            alt={course.title}
+                            className="object-cover"
+                            fill
+                          />
+                        </div>
+                      </CardHeader>
+
+                      <CardContent className="space-y-2">
+                        <CardTitle>{course.title}</CardTitle>
+                        <CardDescription className="h-10 line-clamp-2">
+                          {course.description}
+                        </CardDescription>
+                      </CardContent>
+
+                      <CardFooter>
+                        <p>
+                          {course.totalSections} chương - {course.totalLessons}{" "}
+                          bài học
+                        </p>
+                      </CardFooter>
+                    </Card>
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+
+              <CarouselPrevious />
+              <CarouselNext />
+            </>
+          )}
         </Carousel>
       </section>
       <section className="flex flex-col items-center">

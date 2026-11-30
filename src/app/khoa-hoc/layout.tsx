@@ -9,7 +9,9 @@ export default async function PageLayout({
   return (
     <div className="flex min-h-screen flex-col">
       <HomeHeader />
-      <div className="flex-1 py-10 max-w-400 mx-auto">{children}</div>
+      <div className="mx-auto w-full max-w-400 flex-1 px-5 py-10">
+        {children}
+      </div>
       <HomeFooter />
     </div>
   );

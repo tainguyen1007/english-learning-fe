@@ -7,7 +7,7 @@ export function useMe() {
     queryKey: QUERY_KEYS.AUTH.ME,
     queryFn: async () => {
       const response = await getUserInfoAsync();
-      return response.data;
+      return response.data.data;
     },
     retry: false,
     staleTime: 5 * 60 * 1000,

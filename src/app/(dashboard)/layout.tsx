@@ -23,11 +23,17 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
       {isLearningURL ? (
-        <div className="w-full flex min-h-screen flex-col">
-          <PageHeadBar backButton />
-          <div className="grid grid-cols-[300px_minmax(0,1fr)] h-full">
+        <div className="flex h-dvh w-full flex-col overflow-hidden">
+          <div className="shrink-0">
+            <PageHeadBar backButton />
+          </div>
+
+          <div className="grid min-h-0 flex-1 grid-cols-[300px_minmax(0,1fr)]">
             <LearningSidebar />
-            <div className="mx-auto max-w-400">{children}</div>
+
+            <main className="min-h-0 min-w-0 overflow-y-auto">
+              <div className="mx-auto w-full max-w-400">{children}</div>
+            </main>
           </div>
         </div>
       ) : (
@@ -42,7 +48,6 @@ function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
     </SidebarProvider>
   );
 }
-
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={null}>

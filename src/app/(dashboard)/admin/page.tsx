@@ -1,7 +1,5 @@
-import AdminDashoard from "@/components/Admin/admin-dashboard";
-
 const AdminDashboardPage = () => {
-  return <AdminDashoard />;
+  return <></>;
 };
 
 export default AdminDashboardPage;

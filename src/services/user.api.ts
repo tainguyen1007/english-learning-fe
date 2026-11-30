@@ -21,7 +21,7 @@ export interface UpdateUserInput {
 }
 
 export function getUserInfoAsync() {
-  return apiClient.get<IUser>("/users/me");
+  return apiClient.get<IResponse<IUser>>("/users/me");
 }
 
 export function uploadUserAvatarAsync(payload: { file: File }) {
@@ -38,6 +38,7 @@ export function updateProfileAsync(payload: UpdateProfileInput) {
   return apiClient.patch<IResponse<IUser>>("/users/me", payload);
 }
 
+//Admin
 export function getUsersAsync(params: IUserParams) {
   return apiClient.get<IPaginatedResponse<IUser>>("/users", {
     params,
