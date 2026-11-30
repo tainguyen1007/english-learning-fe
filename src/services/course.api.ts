@@ -52,6 +52,10 @@ export function createCourseAsync(payload: CreateCourseInput) {
   return apiClient.post<IResponse<ICourse>>("/admin/courses", payload);
 }
 
+export function deleteCourseAsync(id: string) {
+  return apiClient.delete<IResponse<ICourse>>(`/admin/courses/${id}`);
+}
+
 export function uploadCourseThumbnailAsync(
   id: string,
   payload: { file: File },

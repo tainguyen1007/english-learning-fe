@@ -25,15 +25,18 @@ import {
   courseLevelOptions,
   courseStatusOptions,
 } from "@/constant/course.constant";
-import { useCourses } from "@/hooks/use-course";
+import { getErrorMessage } from "@/helpers/get-error-message";
+import { useCourses, useDeleteCourse } from "@/hooks/use-course";
 import { useDebounce } from "@/hooks/use-debounce";
 import { CourseLevel, CourseStatus, ICourseParams } from "@/types/course";
 import { cn } from "cn";
 import dayjs from "dayjs";
-import { Pen, Plus, Search } from "lucide-react";
+import { Pen, Plus, Search, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
+import DeleteAlertDialog from "../delete-alert-dialog";
 
 const CourseManagement = () => {
   const router = useRouter();
@@ -51,7 +54,7 @@ const CourseManagement = () => {
     ...filters,
     search: debouncedSearch,
   });
-
+  const deleteCourse = useDeleteCourse();
   const listCourse = data?.data;
   const pagination = data?.pagination;
 
@@ -81,6 +84,18 @@ const CourseManagement = () => {
       ...prev,
       page,
     }));
+  };
+
+  const handleDeleteCourse = (courseId: string) => {
+    deleteCourse.mutate(courseId, {
+      onSuccess: () => {
+        toast.success("Xóa khóa học thành công");
+      },
+
+      onError: (error) => {
+        toast.error(getErrorMessage(error, "Xóa khóa học thất bại"));
+      },
+    });
   };
 
   return (
@@ -191,12 +206,20 @@ const CourseManagement = () => {
                       {dayjs(course.createdAt).format("DD/MM/YYYY")}
                     </TableCell>
                     <TableCell>
-                      <Pen
-                        className="cursor-pointer"
-                        onClick={() =>
-                          router.push(`/admin/quan-ly-khoa-hoc/${course.slug}`)
-                        }
-                      />
+                      <div className="flex gap-3 items-center">
+                        <Pen
+                          className="cursor-pointer"
+                          onClick={() =>
+                            router.push(
+                              `/admin/quan-ly-khoa-hoc/${course.slug}`,
+                            )
+                          }
+                          size={20}
+                        />
+                        <DeleteAlertDialog
+                          handleDelete={() => handleDeleteCourse(course._id)}
+                        />
+                      </div>
                     </TableCell>
                   </TableRow>
                 );

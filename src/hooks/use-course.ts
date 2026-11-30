@@ -22,6 +22,7 @@ import {
   getLessonDetailAsync,
   completeLessonAsync,
   getCourseProgressAsync,
+  deleteCourseAsync,
 } from "@/services/course.api";
 import { ICourse, ICourseParams } from "@/types/course";
 import {
@@ -63,6 +64,20 @@ function useCreateCourse() {
       const response = await createCourseAsync(data);
       return response.data.data;
     },
+
+    onSuccess: () => {
+      return queryClient.invalidateQueries({
+        queryKey: QUERY_KEYS.USERS.ALL,
+      });
+    },
+  });
+}
+
+function useDeleteCourse() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => deleteCourseAsync(id),
 
     onSuccess: () => {
       return queryClient.invalidateQueries({
@@ -230,6 +245,7 @@ export {
   useCourses,
   useMyCourses,
   useCreateCourse,
+  useDeleteCourse,
   useEnroll,
   useUploadCourseThumbnail,
   useUpdateCourse,
