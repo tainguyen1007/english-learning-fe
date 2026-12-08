@@ -94,9 +94,9 @@ const EnrollManagement = () => {
             </TableRow>
           </TableBody>
         </Table>
-        <div className="w-full border-t p-5">
-          <TablePagination className="justify-end" />
-        </div>
+        {/* <div className="w-full border-t p-5">
+              <TablePagination className="justify-end" />
+            </div> */}
       </div>
     </div>
   );
