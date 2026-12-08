@@ -151,36 +151,38 @@ const HomePage = () => {
                     key={course._id}
                     className="basis-1/2 lg:basis-1/3"
                   >
-                    <Card className="cursor-pointer py-0">
-                      <CardHeader className="px-0">
-                        <div className="relative h-50 w-full">
-                          <Image
-                            src={
-                              course.thumbnail && course.thumbnail.url
-                                ? course.thumbnail.url
-                                : "/images/no_images.jpg"
-                            }
-                            alt={course.title}
-                            className="object-cover"
-                            fill
-                          />
-                        </div>
-                      </CardHeader>
+                    <Link href={`/khoa-hoc/${course.slug}`}>
+                      <Card className="cursor-pointer py-0">
+                        <CardHeader className="px-0">
+                          <div className="relative h-50 w-full">
+                            <Image
+                              src={
+                                course.thumbnail && course.thumbnail.url
+                                  ? course.thumbnail.url
+                                  : "/images/no_images.jpg"
+                              }
+                              alt={course.title}
+                              className="object-cover"
+                              fill
+                            />
+                          </div>
+                        </CardHeader>
 
-                      <CardContent className="space-y-2">
-                        <CardTitle>{course.title}</CardTitle>
-                        <CardDescription className="h-10 line-clamp-2">
-                          {course.description}
-                        </CardDescription>
-                      </CardContent>
+                        <CardContent className="space-y-2">
+                          <CardTitle>{course.title}</CardTitle>
+                          <CardDescription className="h-10 line-clamp-2">
+                            {course.description}
+                          </CardDescription>
+                        </CardContent>
 
-                      <CardFooter>
-                        <p>
-                          {course.totalSections} chương - {course.totalLessons}{" "}
-                          bài học
-                        </p>
-                      </CardFooter>
-                    </Card>
+                        <CardFooter>
+                          <p>
+                            {course.totalSections} chương -{" "}
+                            {course.totalLessons} bài học
+                          </p>
+                        </CardFooter>
+                      </Card>
+                    </Link>
                   </CarouselItem>
                 ))}
               </CarouselContent>

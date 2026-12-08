@@ -13,12 +13,6 @@ export const SIDE_BAR_ITEM = [
     icon: User,
     isAdmin: false,
   },
-  // {
-  //   title: "Tổng quan",
-  //   url: "/admin",
-  //   icon: LayoutDashboard,
-  //   isAdmin: true,
-  // },
   {
     title: "Quản lý khóa học",
     url: "/admin/quan-ly-khoa-hoc",
@@ -31,10 +25,10 @@ export const SIDE_BAR_ITEM = [
     icon: Users,
     isAdmin: true,
   },
-  // {
-  //   title: "Đăng ký học",
-  //   url: "/admin/dang-ky-hoc",
-  //   icon: NotebookPen,
-  //   isAdmin: true,
-  // },
+  {
+    title: "Tài khoản",
+    url: "/admin/thong-tin-ca-nhan",
+    icon: User,
+    isAdmin: true,
+  },
 ];

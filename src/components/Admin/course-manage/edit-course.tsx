@@ -10,6 +10,7 @@ import { useCourseDetail, useUploadCourseThumbnail } from "@/hooks/use-course";
 import { Spinner } from "@/components/ui/spinner";
 import Image from "next/image";
 import { toast } from "sonner";
+import { getErrorMessage } from "@/helpers/get-error-message";
 
 const EditCourse = () => {
   const router = useRouter();
@@ -45,11 +46,18 @@ const EditCourse = () => {
     if (file.size > 1048576) {
       return toast.error("Vui lòng up file dưới 1MB");
     }
-    toast.promise(uploadThumbnail({ id: course?._id || "", data: { file } }), {
-      loading: "Đang tải ảnh...",
-      success: "Cập nhật thành công",
-      error: "Cập nhật thất bại",
-    });
+    toast.promise(
+      uploadThumbnail({
+        id: course?._id || "",
+        data: { file },
+        slug: course?.slug || "",
+      }),
+      {
+        loading: "Đang tải ảnh...",
+        success: "Cập nhật thành công",
+        error: (error) => getErrorMessage(error, "Cập nhật thất bại"),
+      },
+    );
   };
 
   return (

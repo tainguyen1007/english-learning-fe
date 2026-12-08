@@ -9,14 +9,9 @@ import {
 } from "../ui/card";
 import { ICourse } from "@/types/course";
 import Link from "next/link";
+import { Progress } from "../ui/progress";
 
-const MyCourseCard = ({
-  course,
-  progress,
-}: {
-  course: ICourse;
-  progress?: any;
-}) => {
+const MyCourseCard = ({ course }: { course: ICourse }) => {
   return (
     <Link href={`/hoc-vien/learning/${course.slug}`}>
       <Card className="py-0 cursor-pointer">
@@ -39,11 +34,25 @@ const MyCourseCard = ({
           <CardDescription className="h-10 line-clamp-2">
             {course.description}
           </CardDescription>
+          <div>
+            <div className="flex justify-between mb-1">
+              <p>Tiến độ học tập</p>
+              <p>{course.progress.percent}%</p>
+            </div>
+            <Progress
+              value={course.progress?.completedLessons}
+              max={course.progress?.totalLessons}
+            />
+          </div>
         </CardContent>
         <CardFooter>
-          <p>
-            {course.totalSections} chương - {course.totalLessons} bài học
-          </p>
+          {course.progress?.completedLessons > 0 &&
+            course.progress?.totalLessons > 0 && (
+              <p>
+                {course.progress?.completedLessons}/
+                {course.progress?.totalLessons} bài học
+              </p>
+            )}
         </CardFooter>
       </Card>
     </Link>

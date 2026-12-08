@@ -27,7 +27,7 @@ export function getUserInfoAsync() {
 export function uploadUserAvatarAsync(payload: { file: File }) {
   const formData = new FormData();
   formData.append("image", payload.file);
-  return apiClient.post<IImage>("/users/me/avatar", formData, {
+  return apiClient.post("/users/me/avatar", formData, {
     headers: {
       "Content-Type": "multipart/form-data",
     },

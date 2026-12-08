@@ -52,14 +52,14 @@ const HomeHeader = () => {
                   <Link
                     href={
                       user.role === UserRole.ADMIN
-                        ? "/admin"
+                        ? "/admin/thong-tin-ca-nhan"
                         : "/hoc-vien/thong-tin-ca-nhan"
                     }
                   >
                     <DropdownMenuItem className="cursor-pointer">
                       {user.role === UserRole.ADMIN
-                        ? "Trang cá nhân"
-                        : "Trang quản trị"}
+                        ? "Trang quản trị"
+                        : "Trang cá nhân"}
                     </DropdownMenuItem>
                   </Link>
                 </DropdownMenuGroup>

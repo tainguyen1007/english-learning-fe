@@ -25,6 +25,7 @@ import {
   deleteCourseAsync,
 } from "@/services/course.api";
 import { ICourse, ICourseParams } from "@/types/course";
+import { IImage } from "@/types/user";
 import {
   keepPreviousData,
   useMutation,
@@ -46,7 +47,7 @@ function useCourses(params: ICourseParams) {
 
 function useMyCourses() {
   return useQuery({
-    queryKey: QUERY_KEYS.COURSES.ALL,
+    queryKey: QUERY_KEYS.COURSES.MY_COURSES,
     queryFn: async () => {
       const response = await getMyCourseAsync();
       return response.data;
@@ -91,21 +92,30 @@ function useUploadCourseThumbnail() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, data }: { id: string; data: { file: File } }) =>
-      uploadCourseThumbnailAsync(id, data),
+    mutationFn: ({
+      id,
+      data,
+      slug,
+    }: {
+      id: string;
+      data: { file: File };
+      slug: string;
+    }) => uploadCourseThumbnailAsync(id, data),
 
-    onSuccess: async (result) => {
-      const thumbnail = result.data;
-
+    onSuccess: async (result, { slug }) => {
+      const thumbnail = result.data.data.thumbnail as IImage;
       await preloadImage(thumbnail.url).catch(() => {});
-      queryClient.setQueryData<ICourse>(QUERY_KEYS.COURSES.ALL, (oldCourse) => {
-        if (!oldCourse) return oldCourse;
+      queryClient.setQueryData<ICourse>(
+        QUERY_KEYS.COURSES.DETAIL(slug),
+        (oldCourse) => {
+          if (!oldCourse) return oldCourse;
 
-        return {
-          ...oldCourse,
-          thumbnail,
-        };
-      });
+          return {
+            ...oldCourse,
+            thumbnail,
+          };
+        },
+      );
     },
   });
 }

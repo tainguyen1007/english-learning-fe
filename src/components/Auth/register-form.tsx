@@ -14,9 +14,11 @@ import { useState } from "react";
 import { registerAsync } from "@/services/auth.api";
 import { toast } from "sonner";
 import axios from "axios";
+import { useRouter } from "next/navigation";
 
 const RegisterForm = () => {
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
   const form = useForm<z.infer<typeof RegisterSchema>>({
     resolver: zodResolver(RegisterSchema),
     defaultValues: {
@@ -32,6 +34,7 @@ const RegisterForm = () => {
     try {
       await registerAsync(values);
       toast.success("Đăng ký thành công");
+      router.push("/dang-nhap");
     } catch (error: unknown) {
       if (axios.isAxiosError<{ error?: string }>(error)) {
         toast.error(

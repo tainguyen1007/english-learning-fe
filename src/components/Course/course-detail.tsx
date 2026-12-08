@@ -28,7 +28,7 @@ const CourseDetail = () => {
   const isLogin = user;
   const courseInfoClass = "flex justify-between text-[#23085A]";
   const handleEnroll = () => {
-    if (!course || !user) return;
+    if (!course) return;
     if (!isLogin) router.push("/dang-nhap");
     else
       enroll.mutate(
@@ -36,6 +36,7 @@ const CourseDetail = () => {
         {
           onSuccess: () => {
             toast.success("Đăng ký thành công");
+            router.push("/hoc-vien/khoa-hoc-cua-toi");
           },
 
           onError: (error) => {

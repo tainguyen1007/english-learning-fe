@@ -7,5 +7,4 @@ export const CreateCourseSchema = z.object({
   level: z.enum(CourseLevel, { error: "Vui lòng chọn trình độ khóa học" }),
   status: z.enum(CourseStatus, { error: "Vui lòng chọn trạng thái khóa học" }),
   description: z.string({ error: "Vui lòng nhập mô tả khóa học" }),
-  goal: z.string().optional(),
 });

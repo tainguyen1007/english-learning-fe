@@ -29,6 +29,11 @@ export interface ICourse {
   thumbnail: IImage;
   totalSections: number;
   totalLessons: number;
+  progress: {
+    percent: number;
+    totalLessons: number;
+    completedLessons: number;
+  };
 }
 
 export interface ICourseParams {

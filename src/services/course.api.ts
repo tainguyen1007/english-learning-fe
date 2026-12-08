@@ -62,7 +62,7 @@ export function uploadCourseThumbnailAsync(
 ) {
   const formData = new FormData();
   formData.append("image", payload.file);
-  return apiClient.post<IImage>(`/admin/courses/${id}/thumbnail`, formData, {
+  return apiClient.post(`/admin/courses/${id}/thumbnail`, formData, {
     headers: {
       "Content-Type": "multipart/form-data",
     },

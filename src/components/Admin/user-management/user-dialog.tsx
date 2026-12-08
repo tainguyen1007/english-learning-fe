@@ -71,7 +71,7 @@ const UserDialog = ({
   }, [userDetail]);
 
   const onSubmit = (values: z.infer<typeof UserSchema>) => {
-    if (isEdit && "password" in values) {
+    if (!isEdit && "password" in values) {
       createUser.mutate(values, {
         onSuccess: () => {
           toast.success("Thêm người dùng thành công");
@@ -158,6 +158,7 @@ const UserDialog = ({
                     id={field.name}
                     placeholder="Nhập email người dùng"
                     autoComplete="off"
+                    disabled={isEdit}
                   />
                   {fieldState.invalid && (
                     <FieldError errors={[fieldState.error]} />

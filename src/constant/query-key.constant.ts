@@ -12,6 +12,7 @@ export const QUERY_KEYS = {
   },
   COURSES: {
     ALL: ["courses"],
+    MY_COURSES: ["my-courses"],
     LIST: (params: ICourseParams) => ["courses", "list", params],
     DETAIL: (id: string) => ["courses", "detail", id],
     SECTION: (id: string) => ["courses", "section", id],

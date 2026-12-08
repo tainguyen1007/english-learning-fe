@@ -40,7 +40,6 @@ const CourseForm = ({ course }: { course?: ICourse }) => {
       level: course?.level || CourseLevel.A1,
       status: course?.status || CourseStatus.DRAFT,
       description: course?.description || "",
-      goal: "",
     },
   });
 
@@ -65,7 +64,7 @@ const CourseForm = ({ course }: { course?: ICourse }) => {
       createCourse.mutate(values, {
         onSuccess: (data) => {
           toast.success("Tạo khóa học thành công");
-          router.push(`/admin/quan-ly-khoa-hoc/${data._id}`);
+          router.push(`/admin/quan-ly-khoa-hoc/${data.slug}`);
         },
 
         onError: (error) => {
@@ -183,23 +182,6 @@ const CourseForm = ({ course }: { course?: ICourse }) => {
               {...field}
               aria-invalid={fieldState.invalid}
               placeholder="Nhập mô tả khóa học...."
-              className="min-h-25"
-            />
-            {fieldState.invalid && <FieldError errors={[fieldState.error]} />}
-          </Field>
-        )}
-      />
-
-      <Controller
-        name="goal"
-        control={form.control}
-        render={({ field, fieldState }) => (
-          <Field>
-            <FieldLabel htmlFor={field.name}>Mục tiêu học tập</FieldLabel>
-            <Textarea
-              {...field}
-              aria-invalid={fieldState.invalid}
-              placeholder="I'm a software engineer..."
               className="min-h-25"
             />
             {fieldState.invalid && <FieldError errors={[fieldState.error]} />}

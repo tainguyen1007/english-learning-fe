@@ -87,7 +87,7 @@ const LoginForm = () => {
                 className="flex justify-between text-[#27004C]"
               >
                 <p>Mật khẩu</p>{" "}
-                <p className="hover:underline cursor-pointer">Quên mật khẩu?</p>
+                {/* <p className="hover:underline cursor-pointer">Quên mật khẩu?</p> */}
               </FieldLabel>
               <Input
                 {...field}

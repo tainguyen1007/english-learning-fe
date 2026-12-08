@@ -80,7 +80,13 @@ const PageHeadBar = ({ backButton = false }: { backButton?: boolean }) => {
           </div>
         </div>
       ) : (
-        <Link href="/hoc-vien/thong-tin-ca-nhan">
+        <Link
+          href={
+            user?.role === UserRole.ADMIN
+              ? "/admin/thong-tin-ca-nhan"
+              : "/hoc-vien/thong-tin-ca-nhan"
+          }
+        >
           <div className="flex cursor-pointer items-center gap-3">
             <Avatar className="size-10">
               {user?.avatar && <AvatarImage src={user?.avatar.url} />}
